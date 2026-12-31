@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "spin_frame/version"
 require_relative "spin_frame/errors"
 require_relative "spin_frame/loop"
