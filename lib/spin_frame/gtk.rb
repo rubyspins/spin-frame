@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require_relative "fiddle_ffi" unless RUBY_ENGINE == "spinel"
 
 module SpinFrame
