@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # A mouse and a keyboard, moved by xdotool.
 require "spin_frame"
 include SpinFrame

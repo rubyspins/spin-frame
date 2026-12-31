@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 raise LoadError, "spin_frame/pictures needs Spinel, which compiles its C code" unless RUBY_ENGINE == "spinel"
 
 require_relative "../spin_frame"
