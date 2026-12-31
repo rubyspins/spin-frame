@@ -1,0 +1,21 @@
+# Added to the rules of spin-lint.
+exclude_paths:
+  - bin/support
+detectors:
+  # secret: true and reserve: true read as what they do.
+  BooleanParameter:
+    enabled: false
+  LongParameterList:
+    max_params: 5
+directories:
+  lib:
+    # A picture is a GTK widget made of parts, and a capture that feeds it.
+    TooManyInstanceVariables:
+      exclude: [SpinFrame::WindowPicture]
+    # Keywords that each say what they do.
+    LongParameterList:
+      max_params: 5
+      exclude: ["SpinFrame::Panel#initialize", "SpinFrame::Window#initialize", "SpinFrame::Paint#rect"]
+    # Spinel's ffi_func takes it, so the one for CRuby does too.
+    UnusedParameters:
+      exclude: ["SpinFrame::FiddleFFI#ffi_func"]

@@ -1,0 +1,33 @@
+outside: SpinFrame::Error: call this inside SpinFrame.run
+bad id: ArgumentError: "notes" is no app id: use a form such as org.example.Notes
+label: Привіт, 日本
+cleaned: nul and � UTF-8
+area: "one\nдва" UTF-8
+select: 2 блакитний ArgumentError: there is no option 3
+empty select: nil
+slider range: ArgumentError: the range has to go up, and step to be above 0
+enabled: false visible: true
+hidden: false false
+image: ArgumentError: there is no file /nowhere.png
+removed: 2 true ArgumentError: the widget is not in this box
+gone: true SpinFrame::GoneError: this SpinFrame::Label is gone: it was released, or its window was closed
+gone in a window: SpinFrame::GoneError: this SpinFrame::Label is gone: it was released, or its window was closed
+ticks: 3 painted: true late paint: SpinFrame::GoneError: draw only inside the Canvas's block: call redraw to have it called
+second: true SpinFrame::GoneError: this SpinFrame::Window is gone: it was released, or its window was closed
+closed: true true
+running: false
+area 1
+check true
+entry наступний
+later on the right thread false
+pipe hi
+pressed
+select блакитний
+slider 10.0
+slider 7.5
+thread: SpinFrame::Error: windows belong to the thread of SpinFrame.run: use SpinFrame.later
+error 0: ArgumentError: mine
+error 1: ArgumentError: mine
+error at start: ArgumentError: early
+quit: false
+no window: ended

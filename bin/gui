@@ -1,0 +1,48 @@
+#!/bin/bash
+# Runs the programs in gui/ on CRuby and Spinel, on a screen that nobody sees, and compares
+# what they print with their .expected. Needs Linux with GTK 4, Xvfb, xdotool and Spinel.
+# Panels are tested too where sway and gtk4-layer-shell are installed.
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+export GSK_RENDERER=cairo GTK_A11Y=none NO_AT_BRIDGE=1 LC_ALL=C.UTF-8
+unset DBUS_SESSION_BUS_ADDRESS WAYLAND_DISPLAY
+mkdir -p build/gui
+failed=0
+
+# check FILE COMMAND...: runs FILE on both runtimes, each through COMMAND.
+check() {
+  local program=$1 name runtime
+  name=$(basename "$program" .rb)
+  shift
+  if ! spinel --strict-require -I lib "$program" -o "build/gui/$name" > "build/gui/$name.log" 2>&1; then
+    cat "build/gui/$name.log"
+    failed=1
+    return
+  fi
+  for runtime in cruby spinel; do
+    local run=("build/gui/$name")
+    [ $runtime = cruby ] && run=(ruby --enable-frozen-string-literal -Ilib "$program")
+    timeout 90 "$@" "${run[@]}" > "build/gui/$name.$runtime" 2> "build/gui/$name.$runtime.err" || { echo "$name failed on $runtime"; cat "build/gui/$name.$runtime.err"; failed=1; }
+    diff "${program%.rb}.expected" "build/gui/$name.$runtime" || { echo "$name differs on $runtime"; failed=1; }
+  done
+}
+
+for program in gui/*.rb; do
+  GDK_BACKEND=x11 check "$program" xvfb-run -a
+done
+
+if command -v sway > /dev/null && pkg-config --exists gtk4-layer-shell-0; then
+  XDG_RUNTIME_DIR=$(mktemp -d)
+  export XDG_RUNTIME_DIR WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
+  sway -c /dev/null --unsupported-gpu > build/gui/sway.log 2>&1 &
+  desktop=$!
+  sleep 2
+  export WAYLAND_DISPLAY=wayland-1 GDK_BACKEND=wayland
+  check gui/wayland/panel.rb env
+  kill "$desktop"
+else
+  echo "gui: panels skipped, without sway and gtk4-layer-shell"
+fi
+
+[ $failed = 0 ] && echo "gui: ok"
+exit $failed

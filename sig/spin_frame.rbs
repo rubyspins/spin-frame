@@ -1,0 +1,232 @@
+# Public signatures of SpinFrame, written by hand, and shipped in the gem.
+# bin/verify validates them and builds the parity test with them.
+module SpinFrame
+  VERSION: String
+
+  class Error < StandardError
+  end
+
+  class NoDisplayError < Error
+  end
+
+  class GoneError < Error
+  end
+
+  class Key < Data
+    attr_reader name: String
+    attr_reader shift: bool
+    attr_reader ctrl: bool
+    attr_reader alt: bool
+    def self.new: (name: String, shift: bool, ctrl: bool, alt: bool) -> Key
+  end
+
+  class Timer
+    def initialize: (Integer source, Integer number) -> void
+    def stop: () -> nil
+  end
+
+  def self.run: (String id) { () -> untyped } -> nil
+  def self.quit: () -> nil
+  def self.running?: () -> bool
+  def self.after: (Integer milliseconds) { () -> untyped } -> Timer
+  def self.every: (Integer milliseconds) { () -> untyped } -> Timer
+  def self.later: () { () -> untyped } -> nil
+  def self.watch: (untyped io) { () -> untyped } -> Timer
+  def self.style: (String css) -> nil
+
+  class Widget
+    # The GTK object.
+    def handle: () -> untyped
+    def gone?: () -> bool
+    def visible?: () -> bool
+    def visible=: (untyped yes) -> untyped
+    def enabled?: () -> bool
+    def enabled=: (untyped yes) -> untyped
+    def tooltip=: (untyped text) -> untyped
+    def grow: (?across: bool, ?down: bool) -> self
+    def align: (?across: Symbol, ?down: Symbol) -> self
+    def size: (Integer width, Integer height) -> self
+    def margin: (Integer pixels) -> self
+    def style: (String name) -> self
+    def unstyle: (String name) -> self
+    def focus: () -> self
+    def on: (String signal) { () -> untyped } -> self
+    def release: () -> nil
+  end
+
+  class Label < Widget
+    def initialize: (?untyped text) -> void
+    def text: () -> String
+    def text=: (untyped text) -> untyped
+    def left: () -> self
+    def selectable: () -> self
+  end
+
+  class Button < Widget
+    def initialize: (?untyped content) ?{ () -> untyped } -> void
+    def text=: (untyped text) -> untyped
+    def on_press: () { () -> untyped } -> self
+    def press: () -> nil
+  end
+
+  class Entry < Widget
+    def initialize: (?untyped text, ?hint: untyped, ?secret: bool) -> void
+    def text: () -> String
+    def text=: (untyped text) -> untyped
+    def on_change: () { (String) -> untyped } -> self
+    def on_enter: () { (String) -> untyped } -> self
+  end
+
+  class TextArea < Widget
+    def initialize: (?untyped text) -> void
+    def text: () -> String
+    def text=: (untyped text) -> untyped
+    def on_change: () { (String) -> untyped } -> self
+  end
+
+  class Checkbox < Widget
+    def initialize: (?untyped text, ?checked: bool) ?{ (bool) -> untyped } -> void
+    def checked?: () -> bool
+    def checked=: (untyped yes) -> untyped
+    def on_change: () { (bool) -> untyped } -> self
+  end
+
+  class Select < Widget
+    attr_reader options: Array[String]
+    def initialize: (Array[untyped] options, ?chosen: Integer?) ?{ (String?) -> untyped } -> void
+    def index: () -> Integer?
+    def index=: (Integer? number) -> untyped
+    def value: () -> String?
+    def on_change: () { (String?) -> untyped } -> self
+  end
+
+  class Slider < Widget
+    def initialize: (?Range[untyped] range, ?value: untyped, ?step: untyped) ?{ (Float) -> untyped } -> void
+    def value: () -> Float
+    def value=: (untyped number) -> untyped
+    def on_change: () { (Float) -> untyped } -> self
+  end
+
+  class Progress < Widget
+    def initialize: (?untyped value) -> void
+    def value=: (untyped part) -> untyped
+  end
+
+  class Image < Widget
+    def initialize: (String path) -> void
+  end
+
+  class Icon < Widget
+    def initialize: (String name, ?pixels: Integer) -> void
+  end
+
+  class Box < Widget
+    attr_reader children: Array[untyped]
+    def add: (*untyped widgets) -> self
+    def remove: (untyped widget) -> untyped
+    def clear: () -> self
+  end
+
+  class Row < Box
+    def initialize: (*untyped widgets, ?gap: Integer) -> void
+  end
+
+  class Column < Box
+    def initialize: (*untyped widgets, ?gap: Integer) -> void
+  end
+
+  class Scroll < Widget
+    def initialize: (untyped widget) -> void
+  end
+
+  class Window < Widget
+    def initialize: (untyped title, ?untyped content, ?width: Integer, ?height: Integer, ?resizable: bool) -> void
+    def title=: (untyped text) -> untyped
+    def content=: (untyped widget) -> untyped
+    def show: () -> self
+    def fullscreen=: (untyped yes) -> untyped
+    def close: () -> nil
+    def on_close: () { () -> untyped } -> self
+    def on_key: () { (Key) -> untyped } -> self
+  end
+
+  class Paint
+    attr_reader width: Integer
+    attr_reader height: Integer
+    def initialize: (untyped cairo, Integer width, Integer height) -> void
+    def color: (String hex, ?solid: untyped) -> self
+    def clear: () -> self
+    def rect: (untyped left, untyped top, untyped width, untyped height, ?line: untyped) -> self
+    def circle: (untyped across, untyped down, untyped radius, ?line: untyped) -> self
+    def line: (*Array[untyped] points, ?width: untyped) -> self
+    def text: (untyped string, untyped left, untyped top, ?font: String) -> self
+  end
+
+  class Canvas < Widget
+    def initialize: (Integer width, Integer height) ?{ (Paint) -> untyped } -> void
+    def on_draw: () { (Paint) -> untyped } -> self
+    def redraw: () -> nil
+    def on_press: () { (Float, Float) -> untyped } -> self
+    def on_move: () { (Float, Float) -> untyped } -> self
+  end
+
+  # Whole lines out of a stream that arrives in pieces.
+  class Lines
+    def initialize: () -> void
+    def add: (String text) -> Array[String]
+  end
+
+  # Hyprland's two sockets: one answers requests, the other tells events.
+  class Hyprland
+    class Refused < StandardError
+    end
+
+    class NotRunning < StandardError
+    end
+
+    class Window < Data
+      attr_reader address: String
+      attr_reader id: String
+      attr_reader app_id: String
+      attr_reader title: String
+      attr_reader workspace_id: Integer
+      attr_reader workspace_name: String
+      def self.new: (address: String, id: String, app_id: String, title: String, workspace_id: Integer, workspace_name: String) -> Window
+    end
+
+    class Event
+      attr_reader name: String
+      attr_reader data: String
+      def initialize: (String name, String data) -> void
+      def self.parse: (String line) -> Event
+    end
+
+    def self.parse_windows: (String json) -> Array[Window]
+    def self.parse_window: (untyped client) -> Window
+
+    def initialize: (?String folder) -> void
+    def ask: (String request) -> String
+    def windows: () -> Array[Window]
+    def active_address: () -> String
+    # Raises Refused when Hyprland does not answer ok.
+    def dispatch: (String lua) -> void
+    def focus: (Window window) -> void
+    def events: () -> UNIXSocket
+    def read_events: () -> Array[Event]
+  end
+
+  # From spin_frame/panels.
+  class Panel < Window
+    def initialize: (untyped name, ?untyped content, edges: Array[Symbol], ?layer: Symbol, ?margin: Integer, ?reserve: bool, ?keyboard: bool) -> void
+    def fit: () -> self
+  end
+
+  # From spin_frame/pictures, on Spinel.
+  class WindowPicture < Widget
+    def self.available?: () -> bool
+    def initialize: (Integer width, ?pause: Integer) -> void
+    def running?: () -> bool
+    def follow: (String id) -> bool
+    def stop: () -> untyped
+  end
+end

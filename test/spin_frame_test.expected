@@ -1,0 +1,25 @@
+call this inside SpinFrame.run
+call this inside SpinFrame.run
+SpinFrame.run is not running
+"notes" is no app id: use a form such as org.example.Notes
+running: false
+["one"]
+["two", ""]
+["three"]
+[]
+UTF-8 true
+windowtitlev2 | a1,x >> y
+""
+no workspace: 0
+Hyprland does not answer at /nowhere: Errno::ENOENT
+asked: j/clients
+0xa 18000002 emacs Привіт -99 special:minimized
+0xb 1800000b foot Привіт -99 special:minimized
+asked: j/activewindow
+active: ""
+asked: dispatch hl.dsp.focus({ window = "address:0xa" })
+asked: dispatch nonsense
+refused: no such dispatcher
+openwindow
+closewindow
+Hyprland is gone

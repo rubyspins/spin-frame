@@ -1,0 +1,2 @@
+[dependencies]
+spin-frame = { path = "../.." }

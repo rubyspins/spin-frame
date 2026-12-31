@@ -1,0 +1,3 @@
+call this inside SpinFrame.run
+refused: :middle is none of left, right, top, bottom
+closed: true false

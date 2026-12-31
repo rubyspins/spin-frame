@@ -1,0 +1,12 @@
+#!/bin/bash
+# Generates the Wayland code native/capture.h needs from the system's protocol
+# files. They ship with the gem, so run this only to update them. Needs
+# wayland-scanner and wayland-protocols.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+staging=$(pkg-config --variable=pkgdatadir wayland-protocols)/staging
+mkdir -p native/protocols
+for name in ext-foreign-toplevel-list ext-image-capture-source ext-image-copy-capture; do
+  wayland-scanner client-header "$staging/$name/$name-v1.xml" "native/protocols/$name.h"
+  wayland-scanner private-code "$staging/$name/$name-v1.xml" "native/protocols/$name-code.h"
+done
