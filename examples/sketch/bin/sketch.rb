@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # Draw with the mouse: press to put a dot, choose its color and size, name the drawing.
 # Ctrl+Z takes the last dot back, Escape closes.
 require "spin_frame"

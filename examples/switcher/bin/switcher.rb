@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # A live picture of every window above the bottom edge of the screen. Click one to go to it.
 # For Hyprland, and Spinel only.
 require "spin_frame/hyprland"
